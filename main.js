@@ -958,14 +958,9 @@ const ray = new THREE.Raycaster();
 const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 let drag = null, pinch = 0, downPos = null, movedDist = 0;
 function ndc(e) {
-  let vx = e.clientX, vy = e.clientY, vw = innerWidth, vh = innerHeight;
-  if (camera.view && camera.view.enabled) {
-    vx += camera.view.offsetX;
-    vy += camera.view.offsetY;
-    vw = camera.view.width;
-    vh = camera.view.height;
-  }
-  return new THREE.Vector2(vx / vw * 2 - 1, -(vy / vh) * 2 + 1);
+  // camera.projectionMatrix already includes zoom & setViewOffset,
+  // so clientX/Y maps directly to [-1, 1] NDC with no manual offset.
+  return new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
 }
 
 canvas.addEventListener('pointerdown', e => {
