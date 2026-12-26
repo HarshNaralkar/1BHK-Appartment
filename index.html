@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#14161a">
+<title>Apartment Loft · 3D Walkthrough</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="./styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="intro">
+  <div class="intro-card">
+    <h1>Apartment Loft</h1>
+    <p id="status">Loading your home…</p>
+    <div class="bar"><i id="load"></i></div>
+    <div class="intro-actions">
+      <button id="enter-walk" disabled>Start Walkthrough</button>
+      <button id="enter-explore" disabled>Overview</button>
+    </div>
+    <p id="file-hint" hidden>Tip: Opening this file directly blocks 3D model loading in most browsers. Double-click <b>Open_Tour.bat</b> or publish this folder to GitHub Pages.</p>
+  </div>
+</div>
+
+<div id="fade"></div>
+<div id="caption"></div>
+
+<button id="menu-toggle" aria-label="Toggle controls sidebar" title="Show / hide panel">☰ Controls</button>
+
+<aside id="sidebar" aria-label="Controls">
+  <div class="sb-head">
+    <div>
+      <strong>Apartment Loft</strong>
+      <small id="mode-label">Walkthrough</small>
+    </div>
+    <button id="sb-close" class="icon-btn" aria-label="Hide panel" title="Hide panel">✕</button>
+  </div>
+
+  <div class="quick-actions">
+    <button id="night" aria-label="Toggle day or night lighting">☾ Night</button>
+    <button id="shot" aria-label="Save screenshot">Photo</button>
+    <button id="full" aria-label="Toggle full screen">Full</button>
+  </div>
+
+  <nav id="tabs">
+    <button data-tab="walk" class="on">Walk</button>
+    <button data-tab="views">Views</button>
+    <button data-tab="light">Light</button>
+    <button data-tab="style">Colours</button>
+    <button data-tab="arrange">Arrange</button>
+  </nav>
+
+  <div id="panel"></div>
+</aside>
+
+<div id="walk-hint" hidden>Click floor to walk · Drag to look · WASD / Arrows</div>
+
+<div id="joystick" aria-label="Move joystick" hidden>
+  <div id="joy-knob"></div>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
