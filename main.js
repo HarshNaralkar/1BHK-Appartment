@@ -516,7 +516,7 @@ function enterWalkImmediate(stop = WALK_STOPS[0]) {
   autoWalk = false;
   walkMove = null;
   walkQueue = [];
-  zoom = zoomGoal = 1;
+  zoom = zoomGoal = wideMode ? 1.48 : 1;
   setFov(72);
   camera.position.set(stop.p[0], stop.p[1], stop.p[2]);
   setLookFrom(stop.p, stop.a);
@@ -534,7 +534,7 @@ function walkToStop(stop, fromAuto = false) {
     $('#fade').classList.add('on');
     viewTimer = setTimeout(() => {
       mode = 'walk';
-      zoom = zoomGoal = 1;
+      zoom = zoomGoal = wideMode ? 1.48 : 1;
       setFov(stop.fov || 72);
       camera.position.set(stop.p[0], stop.p[1], stop.p[2]);
       setLookFrom(stop.p, stop.a);
@@ -623,7 +623,7 @@ function showView(v) {
   clearTimeout(viewTimer);
   $('#fade').classList.add('on');
   viewTimer = setTimeout(() => {
-    zoom = zoomGoal = 1;
+    zoom = zoomGoal = wideMode ? 1.48 : 1;
     caption(v.label);
     setFov(v.fov);
     if (['Hero', 'Iso', 'TopDown'].includes(v.id)) {
@@ -925,6 +925,21 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
 $('#sb-close').onclick = () => setSidebarOpen(false);
 $('#menu-toggle').onclick = () => setSidebarOpen(true);
 $('#night').onclick = () => setNight(nightTarget < .5);
+let wideMode = false;
+function syncWideBtn() {
+  const b = $('#wide');
+  if (b) { b.classList.toggle('on', wideMode); b.textContent = wideMode ? '1×' : '0.5×'; }
+}
+$('#wide').onclick = () => {
+  wideMode = !wideMode;
+  if (mode === 'orbit') {
+    orbit.rGoal = THREE.MathUtils.clamp(wideMode ? orbit.rGoal * 1.38 : orbit.rGoal / 1.38, 4, 30);
+  } else {
+    zoomGoal = wideMode ? 1.48 : 1.0;
+  }
+  syncWideBtn();
+  invalidate();
+};
 $('#full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 if (!document.documentElement.requestFullscreen) $('#full').style.display = 'none';
 $('#shot').onclick = () => {
@@ -1070,9 +1085,11 @@ for (const ev of ['pointerup', 'pointercancel']) {
 
 function zoomBy(k) {
   if (mode === 'orbit') {
-    orbit.rGoal = THREE.MathUtils.clamp(orbit.rGoal * k, 4, 26);
+    orbit.rGoal = THREE.MathUtils.clamp(orbit.rGoal * k, 4, 30);
   } else {
-    zoomGoal = THREE.MathUtils.clamp(zoomGoal * k, .55, 1.3);
+    zoomGoal = THREE.MathUtils.clamp(zoomGoal * k, .55, 1.65);
+    wideMode = zoomGoal > 1.25;
+    syncWideBtn();
   }
   invalidate();
 }
