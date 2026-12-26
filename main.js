@@ -309,6 +309,7 @@ const WALL_COLLIDERS = [
 // Movable units that block walking (rug & tiny plants stay walkable)
 const SOLID_UNITS = new Set(['sofa', 'bench', 'coffee_table', 'dining', 'bed', 'side_lamp']);
 const _tmpBox = new THREE.Box3();
+let furnitureVisible = true;
 
 function pushOutCircleAABB(pos, minX, maxX, minZ, maxZ, r) {
   const cx = THREE.MathUtils.clamp(pos.x, minX, maxX);
@@ -342,12 +343,14 @@ function resolveCollisions(pos) {
       const c = WALL_COLLIDERS[i];
       pushOutCircleAABB(pos, c[0], c[1], c[2], c[3], PLAYER_R);
     }
-    for (const id of SOLID_UNITS) {
-      const u = units[id];
-      if (!u) continue;
-      _tmpBox.setFromObject(u.g);
-      // Slight inward padding for natural closeness to sofa/table edges
-      pushOutCircleAABB(pos, _tmpBox.min.x + .06, _tmpBox.max.x - .06, _tmpBox.min.z + .06, _tmpBox.max.z - .06, PLAYER_R);
+    if (furnitureVisible) {
+      for (const id of SOLID_UNITS) {
+        const u = units[id];
+        if (!u) continue;
+        _tmpBox.setFromObject(u.g);
+        // Slight inward padding for natural closeness to sofa/table edges
+        pushOutCircleAABB(pos, _tmpBox.min.x + .06, _tmpBox.max.x - .06, _tmpBox.min.z + .06, _tmpBox.max.z - .06, PLAYER_R);
+      }
     }
   }
 }
@@ -744,7 +747,16 @@ const LAYOUTS = {
   'Bed by window': {bed:[null,-7.7,0]},
 };
 
+function setFurnitureVisible(show) {
+  furnitureVisible = show;
+  if (!show) select(null);
+  for (const u of Object.values(units)) u.g.visible = show;
+  panel();
+  invalidate();
+}
+
 function applyLayout(name, animate = true) {
+  if (!furnitureVisible) setFurnitureVisible(true);
   const L = LAYOUTS[name] || LAYOUTS['TV lounge'];
   select(null);
   const moves = Object.entries(units).map(([id, u]) => {
@@ -844,6 +856,12 @@ function panel() {
     const s = section(p, 'Camera angles');
     const g = el('div', {className: 'grid2'}, s);
     for (const v of tour.views) el('button', {textContent: v.label, onclick: () => showView(v)}, g);
+    const sF = section(p, 'Furniture');
+    el('button', {
+      textContent: furnitureVisible ? 'Remove furniture (empty view)' : 'Show furniture',
+      className: furnitureVisible ? '' : 'on',
+      onclick: () => setFurnitureVisible(!furnitureVisible),
+    }, sF);
   }
 
   if (tab === 'light') {
@@ -907,6 +925,11 @@ function panel() {
     el('button', {textContent: '↻ +45°', onclick: () => { if (!selected) return; units[selected].g.rotation.y += Math.PI / 4; refreshHelper(); saveLayout(); invalidate(); }}, gc);
     el('button', {textContent: 'Top view', onclick: () => orbitMode(1.5, 0)}, gc);
     el('button', {textContent: 'Reset', onclick: () => { applyLayout('TV lounge'); try { localStorage.removeItem('loft-layout2'); } catch {} }}, gc);
+    el('button', {
+      textContent: furnitureVisible ? 'Empty view' : 'Show furniture',
+      className: furnitureVisible ? '' : 'on',
+      onclick: () => setFurnitureVisible(!furnitureVisible),
+    }, sC);
   }
   p.scrollTop = prevScroll;
 }
@@ -986,7 +1009,7 @@ canvas.addEventListener('pointerdown', e => {
   movedDist = 0;
   orbit.vaz = orbit.vel = look.vy = look.vp = 0;
 
-  if (tab === 'arrange' && pointers.size === 1) {
+  if (tab === 'arrange' && furnitureVisible && pointers.size === 1) {
     ray.setFromCamera(ndc(e), camera);
     const pickTargets = [];
     for (const u of Object.values(units)) {

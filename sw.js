@@ -1,5 +1,5 @@
 // Cache for instant reloads. Change VERSION whenever you replace files.
-const VERSION = 'loft-v16';
+const VERSION = 'loft-v17';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
